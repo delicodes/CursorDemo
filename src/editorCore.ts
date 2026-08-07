@@ -13,12 +13,15 @@ export interface EditorState {
 }
 
 /**
- * Applies a batch of multi-cursor edits. Each cursor's edit triggers a
- * reindex so search results stay in sync with the buffer.
+ * Applies a batch of multi-cursor edits, then reindexes once.
+ * Reindexing per-edit was O(N) blocking calls on the main thread,
+ * causing editor freezes on large monorepos (see issue #9).
  */
 export function applyMultiCursorEdits(state: EditorState, edits: EditOp[]): void {
   for (const edit of edits) {
     applyEdit(edit);
+  }
+  if (edits.length > 0) {
     state.indexer.reindexSync(state.fileCount);
   }
 }
