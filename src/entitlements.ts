@@ -16,6 +16,8 @@ const flagCache = new Map<string, FlagCacheEntry>();
  */
 export function setBilledTier(userId: string, tier: Tier): void {
   billedTier.set(userId, tier);
+  // Evict stale cache so the next flag check immediately reflects the new tier.
+  flagCache.delete(userId);
 }
 
 /**
