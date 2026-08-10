@@ -12,10 +12,12 @@ const flagCache = new Map<string, FlagCacheEntry>();
 
 /**
  * Records the tier a user is billed for. Called by the billing webhook
- * handler on upgrade/downgrade.
+ * handler on upgrade/downgrade. Also clears any stale flag-cache entry so
+ * the new tier takes effect immediately on the next getFeatureFlagTier call.
  */
 export function setBilledTier(userId: string, tier: Tier): void {
   billedTier.set(userId, tier);
+  flagCache.delete(userId);
 }
 
 /**
