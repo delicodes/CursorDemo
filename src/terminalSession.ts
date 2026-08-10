@@ -22,11 +22,15 @@ export function disconnect(id: string): void {
 }
 
 /**
- * Reconnects a terminal session after the host wakes from sleep. Creates a
- * fresh session for the id rather than resuming the existing one.
+ * Reconnects a terminal session after the host wakes from sleep. Resumes the
+ * existing session (preserving scrollback) if one exists; otherwise creates a
+ * fresh session.
  */
 export function reconnect(id: string): TerminalSession {
-  const session = createSession(id);
-  session.connected = true;
-  return session;
+  const existing = sessions.get(id);
+  if (existing) {
+    existing.connected = true;
+    return existing;
+  }
+  return createSession(id);
 }
